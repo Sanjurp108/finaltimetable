@@ -1,45 +1,37 @@
-
 import 'package:flutter/material.dart';
 import 'package:timeltableai/auth/auth_service.dart';
+
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
 
-  //logout method
+  // Logout method remains the same
   void logout() {
-    //get auth service
-    final _auth = AuthServices();
-    _auth.signOut();
+    final auth = AuthServices();
+    auth.signOut();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      // The AppBar now uses the style from your appBarTheme
       appBar: AppBar(
-        title: Center(
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.spa, color: Colors.white, size: 40),
-              Text(
-                "ChatBro",
-                style: TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ],
-          ),
-        ),
-        backgroundColor: Theme.of(context).colorScheme.primary,
-        shadowColor: Theme.of(context).colorScheme.primary,
+        // The title's color and font will be set by the theme
+        title: const Text("Home"),
+        // The actions icon color will also be set by the theme
         actions: [
-          //log out button
           IconButton(
             onPressed: logout,
-            icon: Icon(Icons.logout, color: Colors.white),
+            icon: const Icon(Icons.logout),
+            tooltip: "Log Out",
           ),
         ],
+      ),
+      body: const Center(
+        child: Text(
+          "Welcome to the Home Page!",
+          style: TextStyle(fontSize: 24),
+        ),
       ),
     );
   }

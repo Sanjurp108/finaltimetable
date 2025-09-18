@@ -1,61 +1,55 @@
 import 'package:flutter/material.dart';
 
-class MyTextfield extends StatefulWidget {
+// Renamed to reflect that it's now a TextFormField, which is best practice.
+class MyTextFormField extends StatefulWidget {
   final String hintText;
-  final bool secure; // if true → password field
+  final bool isPassword; // Renamed from 'secure' for better clarity
   final TextEditingController controller;
+  final TextInputType? keyboardType; // Added for more flexibility
 
-  const MyTextfield({
+  const MyTextFormField({
     super.key,
     required this.hintText,
-    required this.secure,
+    required this.isPassword,
     required this.controller,
+    this.keyboardType,
   });
 
   @override
-  State<MyTextfield> createState() => _MyTextfieldState();
+  State<MyTextFormField> createState() => _MyTextFormFieldState();
 }
 
-class _MyTextfieldState extends State<MyTextfield> {
+class _MyTextFormFieldState extends State<MyTextFormField> {
   late bool _isObscured;
 
   @override
   void initState() {
     super.initState();
-    _isObscured = widget.secure; // start as secure if true
+    _isObscured = widget.isPassword;
   }
 
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 25.0),
-      child: TextField(
+      child: TextFormField(
         controller: widget.controller,
-        obscureText: _isObscured, // hide text if secure
+        obscureText: _isObscured,
+        keyboardType: widget.keyboardType,
+        // The InputDecoration will now automatically use the beautiful
+        // style defined in your theme's `inputDecorationTheme`.
         decoration: InputDecoration(
           hintText: widget.hintText,
-          hintStyle: TextStyle(color: Theme.of(context).colorScheme.primary),
+          // No need to define borders, fill colors, or hint styles here anymore!
+          // The theme handles it all.
 
-          // border before focus
-          enabledBorder: OutlineInputBorder(
-            borderSide: BorderSide(
-              color: Theme.of(context).colorScheme.tertiary,
-            ),
-          ),
-
-          // border after focus
-          focusedBorder: OutlineInputBorder(
-            borderSide: BorderSide(
-              color: Theme.of(context).colorScheme.primary,
-            ),
-          ),
-
-          // 👁 show/hide password toggle
-          suffixIcon: widget.secure
+          // The show/hide password toggle logic remains, as it's a functional requirement.
+          suffixIcon: widget.isPassword
               ? IconButton(
                   icon: Icon(
                     _isObscured ? Icons.visibility_off : Icons.visibility,
-                    color: Theme.of(context).colorScheme.primary,
+                    // Use a color from the theme for the icon for consistency.
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                   onPressed: () {
                     setState(() {

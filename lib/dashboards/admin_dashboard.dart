@@ -1,71 +1,34 @@
 import 'package:flutter/material.dart';
-
+import 'package:timeltableai/dashboards/app_scaffold.dart';
 import 'package:timeltableai/pages/adminpages/admin_home.dart';
 import 'package:timeltableai/pages/adminpages/admin_profile.dart';
-import 'package:timeltableai/pages/adminpages/admin_setting.dart';
+import 'package:timeltableai/utils/generatedtimetables.dart';
 
-class AdminDashboard extends StatefulWidget {
+class AdminDashboard extends StatelessWidget {
   const AdminDashboard({super.key});
 
   @override
-  State<AdminDashboard> createState() => _AdminDashboardState();
-}
-
-class _AdminDashboardState extends State<AdminDashboard> {
-  int _selectedIndex = 0;
-
-  late final List<Widget> _pages;
-
-  @override
-  void initState() {
-    super.initState();
-    _pages = [
-      const AdminHomePage(),       // Home page with AI button
-      const AdminProfilePage(),    // Profile page
-      const AdminSettingsPage(),   // Settings page (Dark Mode + Logout)
-    ];
-  }
-
-  void _onItemTapped(int index) {
-    setState(() {
-      _selectedIndex = index;
-    });
-  }
-
-  @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        backgroundColor: Theme.of(context).colorScheme.primary,
-        title: Row(
-          children: const [
-            Icon(Icons.admin_panel_settings, size: 32, color: Colors.white),
-            SizedBox(width: 10),
-            Text("Admin", style: TextStyle(color: Colors.white)),
-          ],
-        ),
+    // Define the navigation items in a clean list
+    final navItems = [
+      NavItem(
+        icon: Icons.calendar_today_rounded,
+        label: "Timetables",
+        page: const GeneratedTimetablePage(),
       ),
-      body: _pages[_selectedIndex],
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _selectedIndex,
-        onTap: _onItemTapped,
-        selectedItemColor: Theme.of(context).colorScheme.primary,
-        unselectedItemColor: Colors.grey,
-        items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.home),
-            label: "Home",
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.person),
-            label: "Profile",
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.settings),
-            label: "Settings",
-          ),
-        ],
+      NavItem(
+        icon: Icons.dashboard_rounded,
+        label: "Home",
+        page: const AdminHomePage(),
       ),
-    );
+      NavItem(
+        icon: Icons.person_rounded,
+        label: "Profile",
+        page: const AdminProfilePage(),
+      ),
+    ];
+
+    // The AppScaffold builds the entire UI, including the custom nav bar
+    return AppScaffold(items: navItems);
   }
 }

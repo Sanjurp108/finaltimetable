@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:timeltableai/pages/login_page.dart';
 import 'package:timeltableai/pages/register_page.dart';
@@ -11,28 +10,37 @@ class LoginOrRegister extends StatefulWidget {
 }
 
 class _LoginOrRegisterState extends State<LoginOrRegister> {
-  //initially show login_page
-  bool showLoginPage = true;
+  // Initially show the login page
+  bool _showLoginPage = true;
 
-  //toggle to switch between login_page and register_page
+  // Toggle to switch between login and register pages
   void togglePages() {
     setState(() {
-      showLoginPage = !showLoginPage;
+      _showLoginPage = !_showLoginPage;
     });
   }
 
   @override
   Widget build(BuildContext context) {
-
-    //condition to switch between login and register page
-    if (showLoginPage) {
-      return LoginPage(
-        onTap: togglePages,
-      );
-    } else {
-      return RegisterPage(
-        onTap: togglePages,
-      );
-    }
+    // AnimatedSwitcher provides a smooth fade transition between the two pages
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 400),
+      transitionBuilder: (Widget child, Animation<double> animation) {
+        return FadeTransition(
+          opacity: animation,
+          child: child,
+        );
+      },
+      // Use the key to tell the switcher that the widget has changed
+      child: _showLoginPage
+          ? LoginPage(
+              key: const ValueKey('LoginPage'),
+              onTap: togglePages,
+            )
+          : RegisterPage(
+              key: const ValueKey('RegisterPage'),
+              onTap: togglePages,
+            ),
+    );
   }
 }

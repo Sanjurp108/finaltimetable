@@ -1,12 +1,8 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timeltableai/auth/auth_service.dart';
 import 'package:timeltableai/coomponents/my_buttons.dart';
 import 'package:timeltableai/coomponents/textfields.dart';
-import 'package:timeltableai/dashboards/admin_dashboard.dart';
-import 'package:timeltableai/dashboards/faculty_dashboard.dart';
-import 'package:timeltableai/dashboards/student_dashboard.dart';
+
 
 class LoginPage extends StatefulWidget {
   final void Function()? onTap;
@@ -21,139 +17,116 @@ class _LoginPageState extends State<LoginPage> {
   final TextEditingController _passwordController = TextEditingController();
   bool _isLoading = false;
 
+  // Modern login method
   void login(BuildContext context) async {
-    final email = _emailController.text.trim();
-    final password = _passwordController.text.trim();
-
-    if (email.isEmpty || password.isEmpty) {
-      _showError("Please enter both email and password");
+    // Basic validation
+    if (_emailController.text.isEmpty || _passwordController.text.isEmpty) {
+      _showError("Please fill in all fields.");
       return;
     }
 
     setState(() => _isLoading = true);
 
     try {
-      final authService = AuthServices();
-      final userCredential = await authService.signINWithEmailPassword(email, password);
-      final uid = userCredential.user!.uid;
+      // Call the auth service to sign in
+      await AuthServices().signINWithEmailPassword(
+        _emailController.text.trim(),
+        _passwordController.text.trim(),
+      );
+      // After this, AuthGate will automatically handle navigation.
+      // We don't need to do anything else here!
 
-      // Fetch role from SharedPreferences first
-      final prefs = await SharedPreferences.getInstance();
-      String? role = prefs.getString('role');
-
-      if (role == null) {
-        // Role not cached, fetch from Firestore
-        final doc = await FirebaseFirestore.instance.collection('users').doc(uid).get();
-
-        if (!doc.exists || doc['role'] == null) {
-          _showError("No role found for this user. Contact admin.");
-          return;
-        }
-
-        role = doc['role'] as String;
-        // Cache role locally
-        await prefs.setString('role', role);
-      }
-
-      // Navigate based on role
-      Widget destination;
-      if (role == 'Student') {
-        destination = const StudentDashboard();
-      } else if (role == 'Faculty') {
-        destination = const FacultyDashboard();
-      } else if (role == 'Admin') {
-        destination = const AdminDashboard();
-      } else {
-        _showError("Invalid role. Contact admin.");
-        return;
-      }
-
-      // Small delay for smoother transition
-      await Future.delayed(const Duration(milliseconds: 200));
-
-      Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => destination));
     } catch (e) {
-      _showError(e.toString());
+      // Use the exception message from the service
+      _showError(e.toString().replaceFirst("Exception: ", ""));
     } finally {
-      setState(() => _isLoading = false);
+      // Ensure loading state is turned off even if widget is disposed
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
     }
   }
 
+  // Use a SnackBar for less intrusive error messages
   void _showError(String message) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text("Login Failed"),
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
         content: Text(message),
-        actions: [
-          TextButton(
-            child: const Text("OK"),
-            onPressed: () => Navigator.pop(context),
-          ),
-        ],
+        backgroundColor: Theme.of(context).colorScheme.error,
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
+
     return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surface,
       body: Center(
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              // Logo
-              Icon(Icons.spa, size: 100, color: Theme.of(context).colorScheme.primary),
-              const SizedBox(height: 20),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 400),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24.0),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Logo
+                Icon(Icons.calendar_today_rounded,
+                    size: 80, color: colorScheme.primary),
+                const SizedBox(height: 20),
 
-              // Welcome message
-              Text(
-                "Welcome to TimeTableAi",
-                style: TextStyle(
-                  color: Theme.of(context).colorScheme.primary,
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
+                // Welcome message
+                Text(
+                  "Welcome Back!",
+                  style: textTheme.headlineMedium,
+                  textAlign: TextAlign.center,
                 ),
-              ),
-              const SizedBox(height: 25),
+                Text(
+                  "Sign in to continue",
+                  style: textTheme.bodyLarge,
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 40),
 
-              // Email
-              MyTextfield(hintText: 'Email', secure: false, controller: _emailController),
-              const SizedBox(height: 10),
+                // Email & Password using our modern custom widget
+                MyTextFormField(
+                  hintText: 'Email',
+                  isPassword: false,
+                  controller: _emailController,
+                  keyboardType: TextInputType.emailAddress,
+                ),
+                const SizedBox(height: 16),
+                MyTextFormField(
+                  hintText: 'Password',
+                  isPassword: true,
+                  controller: _passwordController,
+                ),
+                const SizedBox(height: 30),
 
-              // Password
-              MyTextfield(hintText: 'Password', secure: true, controller: _passwordController),
-              const SizedBox(height: 25),
-
-              // Login button or loading spinner
-              _isLoading
-                  ? const CircularProgressIndicator()
-                  : MyButton(text: "Login", onTap: () => login(context)),
-              const SizedBox(height: 25),
-
-              // Register now
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    "Not a member?",
-                    style: TextStyle(color: Theme.of(context).colorScheme.primary),
-                  ),
-                  GestureDetector(
-                    onTap: widget.onTap,
-                    child: Text(
-                      " Register now",
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        color: Theme.of(context).colorScheme.primary,
+                // Login button with loading indicator
+                _isLoading
+                    ? const Center(child: CircularProgressIndicator())
+                    : MyFilledButton(
+                        text: "Login",
+                        onTap: () => login(context),
                       ),
+                const SizedBox(height: 30),
+
+                // Register now toggle
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text("Not a member?", style: textTheme.bodyLarge),
+                    TextButton(
+                      onPressed: widget.onTap,
+                      child: const Text("Register now"),
                     ),
-                  ),
-                ],
-              ),
-            ],
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),
